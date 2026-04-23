@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>טופס הצטרפות - הקופה המשותפת</title>
+    <link rel="icon" type="image/jpeg" href="https://images.matara.pro/ClientsImages/7015370.jpg?1">
+    <style>
+        :root {
+            --primary-color: #2c5aa0;
+            --secondary-color: #1a3d6b;
+            --accent-color: #4a7bc8;
+            --text-dark: #1a1a1a;
+            --text-medium: #4a4a4a;
+            --bg-light: #f8f9fa;
+            --bg-white: #ffffff;
+            --border-color: #d1d5db;
+            --success-color: #059669;
+            --error-color: #dc2626;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--bg-white);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 15px;
+            opacity: 0.95;
+        }
+
+        .breadcrumbs {
+            background: var(--bg-white);
+            padding: 35px 40px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            font-size: 14px;
+            position: relative;
+        }
+
+        .breadcrumbs::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color) 0%, var(--accent-color) 100%);
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 8px rgba(44, 90, 160, 0.3);
+        }
+
+        .breadcrumbs[data-progress="1"]::after { width: 20%; }
+        .breadcrumbs[data-progress="2"]::after { width: 40%; }
+        .breadcrumbs[data-progress="3"]::after { width: 60%; }
+        .breadcrumbs[data-progress="4"]::after { width: 80%; }
+        .breadcrumbs[data-progress="5"]::after { width: 100%; }
+
+        .breadcrumb-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            opacity: 0.5;
+        }
+
+        .breadcrumb-item::before {
+            content: attr(data-number);
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: var(--bg-light);
+            border: 3px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            color: var(--text-medium);
+        }
+
+        .breadcrumb-item.active {
+            opacity: 1;
+        }
+
+        .breadcrumb-item.active::before {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+            border-color: var(--primary-color);
+            color: white;
+            transform: scale(1.15);
+            box-shadow: 0 6px 16px rgba(44, 90, 160, 0.4);
+        }
+
+        .breadcrumb-item.completed::before {
+            background: var(--success-color);
+            border-color: var(--success-color);
+            color: white;
+            content: '✓';
+            font-size: 22px;
+        }
+
+        .breadcrumb-item span {
+            font-size: 13px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .breadcrumb-item.active span {
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+
+        .breadcrumb-separator {
+            color: var(--border-color);
+            font-size: 20px;
+            margin: 0 5px;
+            align-self: flex-start;
+            margin-top: 12px;
+        }
+
+        .form-content {
+            padding: 45px;
+            min-height: 500px;
+        }
+
+        .step {
+            display: none;
+        }
+
+        .step.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section {
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 2px solid var(--bg-light);
+        }
+
+        .section:last-child {
+            border-bottom: none;
+        }
+
+        .section-title {
+            color: var(--primary-color);
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 5px;
+            height: 28px;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            border-radius: 3px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 22px;
+            margin-bottom: 22px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+
+        label.required::after {
+            content: ' *';
+            color: var(--error-color);
+            font-weight: bold;
+        }
+
+        label[data-required="true"]::after {
+            content: ' *';
+            color: var(--error-color);
+            font-weight: bold;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="number"],
+        input[type="date"],
+        input[type="password"],
+        select,
+        textarea {
+            padding: 13px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s;
+            background: var(--bg-white);
+            font-family: inherit;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 4px rgba(74, 123, 200, 0.12);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        .help-text {
+            font-size: 13px;
+            color: var(--text-medium);
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 32px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .radio-option input[type="radio"] {
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+            accent-color: var(--primary-color);
+        }
+
+        .radio-option label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #e0f2fe 0%, #dbeafe 100%);
+            border-right: 5px solid #0284c7;
+            padding: 16px;
+            border-radius: 8px;
+            margin: 16px 0;
+            font-size: 14px;
+            color: var(--text-medium);
+        }
+
+        .warning-box {
+            background: linear-gradient(135deg, #fef3c7 0%, #fef08a 100%);
+            border-right: 5px solid #f59e0b;
+            padding: 16px;
+            border-radius: 8px;
+            margin: 16px 0;
+            font-size: 14px;
+            color: var(--text-medium);
+        }
+
+        .payment-section {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e8ecf1 100%);
+            padding: 24px;
+            border-radius: 12px;
+            margin-top: 16px;
+        }
+
+        .pricing-info {
+            background: var(--bg-light);
+            padding: 22px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .pricing-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 11px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .pricing-item:last-child {
+            border-bottom: none;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: start;
+            gap: 12px;
+            margin: 22px 0;
+            padding: 18px;
+            background: var(--bg-light);
+            border-radius: 10px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            margin-top: 2px;
+            cursor: pointer;
+            accent-color: var(--primary-color);
+        }
+
+        .checkbox-group label {
+            cursor: pointer;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .signature-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+            margin-top: 22px;
+        }
+
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 18px;
+            margin-top: 35px;
+            padding-top: 30px;
+            border-top: 2px solid var(--bg-light);
+        }
+
+        .nav-btn {
+            padding: 17px 45px;
+            font-size: 17px;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 3px solid var(--primary-color);
+        }
+
+        .prev-btn {
+            background: var(--bg-white);
+            color: var(--primary-color);
+        }
+
+        .prev-btn:hover:not(:disabled) {
+            background: var(--bg-light);
+            transform: translateX(5px);
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            border: none;
+            box-shadow: 0 6px 20px rgba(44, 90, 160, 0.25);
+        }
+
+        .next-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 28px rgba(44, 90, 160, 0.4);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .iframe-container {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .iframe-header {
+            background: #f8f9fa;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .iframe-body {
+            padding: 20px;
+            position: relative;
+            min-height: 400px;
+        }
+
+        #NedarimFrame {
+            width: 100%;
+            border: none;
+            background: white;
+            min-height: 450px;
+        }
+
+        .iframe-loading {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            color: #6c757d;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e9ecef;
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .form-content {
+                padding: 30px 25px;
+            }
+
+            .breadcrumbs {
+                padding: 20px 15px;
+                font-size: 12px;
+                overflow-x: auto;
+                gap: 8px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .signature-section {
+                grid-template-columns: 1fr;
+            }
+
+            .radio-group {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .navigation-buttons {
+                flex-direction: column;
+            }
+
+            .nav-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <img src="https://images.matara.pro/ClientsImages/7015370.jpg?1" alt="לוגו הקופה המשותפת" style="max-width: 120px; height: auto; margin-bottom: 20px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+            <h1>טופס הצטרפות להקופה המשותפת</h1>
+            <p>נא למלא את כל הפרטים בקפידה</p>
+        </div>
+
+        <div class="breadcrumbs" data-progress="1">
+            <div class="breadcrumb-item active" data-step="1" data-number="1">
+                <span>פרטים אישיים</span>
+            </div>
+            <span class="breadcrumb-separator">—</span>
+            <div class="breadcrumb-item" data-step="2" data-number="2">
+                <span>פרטי דירה</span>
+            </div>
+            <span class="breadcrumb-separator">—</span>
+            <div class="breadcrumb-item" data-step="3" data-number="3">
+                <span>תשלום</span>
+            </div>
+            <span class="breadcrumb-separator">—</span>
+            <div class="breadcrumb-item" data-step="4" data-number="4">
+                <span>תשלומים ועמלות</span>
+            </div>
+            <span class="breadcrumb-separator">—</span>
+            <div class="breadcrumb-item" data-step="5" data-number="5">
+                <span>אישור</span>
+            </div>
+        </div>
+
+        <form class="form-content" id="registrationForm">
+            <!-- שלב 1 -->
+            <div class="step active" data-step="1">
+                <div class="section">
+                    <h2 class="section-title">פרטים אישיים</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="firstName" class="required">שם</label>
+                            <input type="text" id="firstName" name="firstName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="lastName" class="required">משפחה</label>
+                            <input type="text" id="lastName" name="lastName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="idNumber" class="required">מספר זהות</label>
+                            <input type="text" id="idNumber" name="idNumber" maxlength="9" required>
+                        </div>
+                    </div>
+
+                    <div class="info-box">
+                        <strong>חשוב!</strong> נא לבחור כיצד תרצו לקבל התראות על מצב המונים:
+                    </div>
+
+                    <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 15px; color: var(--text-dark);">דרך קבלת התראות:</h3>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" id="contactEmail" name="contactMethod" value="email">
+                            <label for="contactEmail">במייל</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="contactPhone" name="contactMethod" value="phone">
+                            <label for="contactPhone">שיחה קולית</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="contactBoth" name="contactMethod" value="both">
+                            <label for="contactBoth">במייל ובטלפון</label>
+                        </div>
+                    </div>
+
+                    <div class="form-row" style="margin-top: 20px;">
+                        <div class="form-group">
+                            <label for="phone1" id="phone1Label" data-required="false">מספר טלפון 1</label>
+                            <input type="tel" id="phone1" name="phone1">
+                        </div>
+                        <div class="form-group">
+                            <label for="phone2">מספר טלפון 2 (אופציונלי)</label>
+                            <input type="tel" id="phone2" name="phone2">
+                        </div>
+                        <div class="form-group">
+                            <label for="email" id="emailLabel" data-required="false">דואר אלקטרוני</label>
+                            <input type="email" id="email" name="email">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="email2">דואר אלקטרוני 2 (אופציונלי)</label>
+                            <input type="email" id="email2" name="email2">
+                        </div>
+                    </div>
+                </div>
+                <div class="navigation-buttons">
+                    <div></div>
+                    <button type="button" class="nav-btn next-btn">הבא ←</button>
+                </div>
+            </div>
+
+            <!-- שלב 2 -->
+            <div class="step" data-step="2">
+                <div class="section">
+                    <h2 class="section-title">פרטי הדירה</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="city">עיר</label>
+                            <input type="text" id="city" name="city">
+                        </div>
+                        <div class="form-group">
+                            <label for="street">רחוב</label>
+                            <input type="text" id="street" name="street">
+                        </div>
+                        <div class="form-group">
+                            <label for="buildingNum">מספר בניין</label>
+                            <input type="text" id="buildingNum" name="buildingNum">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="apartmentNum">מספר דירה</label>
+                            <input type="text" id="apartmentNum" name="apartmentNum">
+                        </div>
+                        <div class="form-group">
+                            <label for="unitNum">מספר יחידה</label>
+                            <input type="text" id="unitNum" name="unitNum">
+                            <span class="help-text">למען הסדר, מומלץ להגדיר לכל יחידה מספר</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="squareMeters">מספר מ"ר</label>
+                            <input type="number" id="squareMeters" name="squareMeters" min="0">
+                            <span class="help-text">לצורך חישוב הארנונה</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="navigation-buttons">
+                    <button type="button" class="nav-btn prev-btn">→ הקודם</button>
+                    <button type="button" class="nav-btn next-btn">הבא ←</button>
+                </div>
+            </div>
+
+            <!-- שלב 3 -->
+            <div class="step" data-step="3">
+                <div class="section">
+                    <h2 class="section-title">אמצעי תשלום</h2>
+                    
+                    <div class="warning-box">
+                        <strong>🔒 תשלום מאובטח</strong><br>
+                        פרטי כרטיס האשראי נשמרים במערכת מוצפנת ומאובטחת בהתאם לתקני PCI DSS.
+                    </div>
+
+                    <div class="payment-section">
+                        <div class="iframe-container">
+                            <div class="iframe-header">
+                                🔒 פרטי כרטיס האשראי
+                            </div>
+                            <div class="iframe-body">
+                                <iframe id="NedarimFrame" scrolling="no"></iframe>
+                                <div class="iframe-loading" id="iframeLoading">
+                                    <div class="spinner"></div>
+                                    <div>טוען מערכת תשלומים מאובטחת...</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="cvv" class="required">קוד אבטחה (CVV)</label>
+                                <input type="password" id="cvv" name="cvv" required maxlength="4" placeholder="123">
+                                <span class="help-text">3-4 ספרות בגב הכרטיס</span>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="cardExpiry" class="required">תוקף כרטיס (MMYY)</label>
+                                <input type="text" id="cardExpiry" name="cardExpiry" required maxlength="4" placeholder="1225">
+                                <span class="help-text">חודש + שנה (לדוגמה: 1225)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="navigation-buttons">
+                    <button type="button" class="nav-btn prev-btn">→ הקודם</button>
+                    <button type="button" class="nav-btn next-btn" id="step3NextBtn">הבא ←</button>
+                </div>
+            </div>
+
+            <!-- שלב 4 -->
+            <div class="step" data-step="4">
+                <div class="section">
+                    <h2 class="section-title">תשלומים ועמלות</h2>
+                    <div class="pricing-info">
+                        <div class="pricing-item">
+                            <span>תשלום חודשי קבוע:</span>
+                            <span>₪68</span>
+                        </div>
+                        <div class="pricing-item">
+                            <span>החלפת דייר:</span>
+                            <span>₪72</span>
+                        </div>
+                        <div class="pricing-item">
+                            <span>איחור בעדכון המונים מעבר ל-3 ימי תזכורת:</span>
+                            <span>₪25</span>
+                        </div>
+                        <div class="pricing-item">
+                            <span>חזרת צ'ק:</span>
+                            <span>₪36</span>
+                        </div>
+                    </div>
+                    <div class="warning-box">
+                        <strong>שימו לב:</strong><br>
+                        • בחישוב החיובים, מתבצע 'עיגול' לשקלים שלמים<br>
+                        • במקרה של חזרת צ'ק או סירוב אשראי, יש לבצע העברה בנקאית בתוך 3 ימים<br>
+                        • מקרה חוזר של סירוב/חזרה יביא לניתוק הנכס כולו מההסדר
+                    </div>
+
+                    <div class="info-box">
+                        <strong>תזכורת:</strong> נא רשמו ב'אנשי הקשר' את המספר: 02-3131-450
+                    </div>
+                </div>
+                <div class="navigation-buttons">
+                    <button type="button" class="nav-btn prev-btn">→ הקודם</button>
+                    <button type="button" class="nav-btn next-btn">הבא ←</button>
+                </div>
+            </div>
+
+            <!-- שלב 5 -->
+            <div class="step" data-step="5">
+                <div class="section">
+                    <h2 class="section-title">הערות</h2>
+                    <div class="form-group full-width">
+                        <label for="notes">הערות נוספות (אופציונלי)</label>
+                        <textarea id="notes" name="notes" rows="4"></textarea>
+                    </div>
+                </div>
+                <div class="section">
+                    <h2 class="section-title">אישור והצהרה</h2>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="agreement" name="agreement" required>
+                        <label for="agreement">
+                            אני מאשר את הצטרפותי ל'הקופה המשותפת' בכפוף 
+                            <a href="https://a400600500.com/%d7%aa%d7%a7%d7%a0%d7%95%d7%9f/" target="_blank" style="color: var(--primary-color); font-weight: 600; text-decoration: underline;">לתקנון</a>
+                            ול<a href="https://a400600500.com/%d7%94%d7%99%d7%aa%d7%a8-%d7%a2%d7%a1%d7%a7%d7%94/" target="_blank" style="color: var(--primary-color); font-weight: 600; text-decoration: underline;">היתר עיסקא</a>
+                            המתפרסמים באתר החברה.
+                        </label>
+                    </div>
+                    <div class="signature-section">
+                        <div class="form-group">
+                            <label for="signatureName" class="required">שם מלא</label>
+                            <input type="text" id="signatureName" name="signatureName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="signatureDate" class="required">תאריך</label>
+                            <input type="date" id="signatureDate" name="signatureDate" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="navigation-buttons">
+                    <button type="button" class="nav-btn prev-btn">→ הקודם</button>
+                    <button type="submit" class="nav-btn next-btn" id="submitBtn">שלח טופס הצטרפות ✓</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        const totalSteps = 5;
+        const MOSAD_ID = '7015370';
+        const API_VALID = 'rICuQQnssA';
+        const CALLBACK_URL = 'https://automation.tzvi-mark.uk/webhook/d0996086-4007-45a3-8759-afabda6554d0';
+        let isNedarimReady = false;
+        let tokenCreated = false;
+        let nedarimTokenData = null;
+
+        // אתחול
+        document.addEventListener('DOMContentLoaded', function() {
+            window.addEventListener("message", handleNedarimMessage, false);
+            initializeNedarimIframe();
+
+            // פורמטים
+            document.getElementById('cvv').addEventListener('input', function(e) {
+                this.value = this.value.replace(/[^0-9]/g, '').substring(0, 4);
+            });
+
+            document.getElementById('cardExpiry').addEventListener('input', function(e) {
+                this.value = this.value.replace(/[^0-9]/g, '').substring(0, 4);
+            });
+
+            document.getElementById('idNumber').addEventListener('input', function(e) {
+                this.value = this.value.replace(/[^0-9]/g, '').substring(0, 9);
+            });
+
+            document.querySelectorAll('input[type="tel"]').forEach(input => {
+                input.addEventListener('input', function(e) {
+                    this.value = this.value.replace(/[^0-9]/g, '').substring(0, 10);
+                });
+            });
+
+            // תאריך אוטומטי
+            document.getElementById('signatureDate').valueAsDate = new Date();
+
+            // עדכון * דינמי לפי בחירת התראות
+            document.querySelectorAll('input[name="contactMethod"]').forEach(radio => {
+                radio.addEventListener('change', updateContactRequirements);
+            });
+
+            // כפתורי ניווט
+            document.querySelectorAll('.next-btn').forEach(btn => {
+                btn.addEventListener('click', nextStep);
+            });
+
+            document.querySelectorAll('.prev-btn').forEach(btn => {
+                btn.addEventListener('click', prevStep);
+            });
+
+            // פירורי לחם
+            document.querySelectorAll('.breadcrumb-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const stepNumber = parseInt(this.getAttribute('data-step'));
+                    if (stepNumber < currentStep) {
+                        currentStep = stepNumber;
+                        showStep(currentStep);
+                    }
+                });
+            });
+
+            // שליחת טופס סופית
+            document.getElementById('registrationForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                submitFinalForm();
+            });
+        });
+
+        // Nedarim
+        function initializeNedarimIframe() {
+            const iframe = document.getElementById('NedarimFrame');
+            if (!iframe) return;
+
+            iframe.onload = function() {
+                setTimeout(() => postToNedarim({'Name':'GetHeight'}), 500);
+            }
+
+            iframe.src = "https://matara.pro/nedarimplus/iframe?Tokef=Hide&CVV=Hide&language=he";
+        }
+
+        function postToNedarim(data) {
+            const iframe = document.getElementById('NedarimFrame');
+            if (iframe && iframe.contentWindow) {
+                iframe.contentWindow.postMessage(data, "*");
+            }
+        }
+
+        function handleNedarimMessage(event) {
+            if (event.data.Name === 'Height') {
+                const iframe = document.getElementById('NedarimFrame');
+                if (iframe) {
+                    iframe.style.height = (parseInt(event.data.Value) + 15) + "px";
+                }
+                const loading = document.getElementById('iframeLoading');
+                if (loading) {
+                    loading.style.display = 'none';
+                }
+                isNedarimReady = true;
+            } else if (event.data.Name === 'TransactionResponse') {
+                handleTokenResponse(event.data.Value);
+            }
+        }
+
+        function createNedarimToken() {
+            if (!isNedarimReady) {
+                alert('מערכת התשלומים עדיין טוענת...');
+                return false;
+            }
+
+            const cvv = document.getElementById('cvv').value.trim();
+            const expiry = document.getElementById('cardExpiry').value.trim();
+
+            if (!cvv || cvv.length < 3) {
+                alert('נא להזין CVV תקין');
+                document.getElementById('cvv').focus();
+                return false;
+            }
+
+            if (!expiry || expiry.length !== 4) {
+                alert('נא להזין תוקף תקין (MMYY)');
+                document.getElementById('cardExpiry').focus();
+                return false;
+            }
+
+            const month = parseInt(expiry.substring(0, 2));
+            if (month < 1 || month > 12) {
+                alert('חודש לא תקין');
+                return false;
+            }
+
+            const btn = document.getElementById('step3NextBtn');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '⏳ מאמת פרטי תשלום...';
+            }
+
+            postToNedarim({
+                'Name': 'FinishTransaction2',
+                'Value': {
+                    'Mosad': MOSAD_ID,
+                    'ApiValid': API_VALID,
+                    'PaymentType': 'CreateToken',
+                    'Currency': '1',
+                    'Zeout': document.getElementById('idNumber').value,
+                    'FirstName': document.getElementById('firstName').value,
+                    'LastName': document.getElementById('lastName').value,
+                    'Street': document.getElementById('street').value || '',
+                    'City': document.getElementById('city').value || '',
+                    'Phone': document.getElementById('phone1').value || '',
+                    'Mail': document.getElementById('email').value || '',
+                    'Amount': '0',
+                    'Tashlumim': '1',
+                    'Groupe': 'הקופה-המשותפת',
+                    'Comment': 'טוקן הצטרפות',
+                    'Param1': cvv,
+                    'Param2': expiry,
+                    'ForceUpdateMatching': '1',
+                    'CallBack': CALLBACK_URL,
+                    'Tokef': ''
+                }
+            });
+            return false;
+        }
+
+        function handleTokenResponse(response) {
+            const btn = document.getElementById('step3NextBtn');
+
+            if (response.Status == 'Error') {
+                alert('שגיאה באימות פרטי התשלום: ' + (response.Message || 'שגיאה לא ידועה'));
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = 'הבא ←';
+                }
+            } else {
+                // שמירת הטוקן - לא שולחים עדיין!
+                nedarimTokenData = response;
+                tokenCreated = true;
+
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = 'הבא ←';
+                }
+
+                // מעבר לשלב הבא
+                currentStep++;
+                showStep(currentStep);
+            }
+        }
+
+        // עדכון חובת טלפון/אימייל
+        function updateContactRequirements() {
+            const contactMethod = document.querySelector('input[name="contactMethod"]:checked');
+            const phone1Input = document.getElementById('phone1');
+            const emailInput = document.getElementById('email');
+            const phone1Label = document.getElementById('phone1Label');
+            const emailLabel = document.getElementById('emailLabel');
+
+            // איפוס
+            phone1Input.removeAttribute('required');
+            emailInput.removeAttribute('required');
+            phone1Label.setAttribute('data-required', 'false');
+            emailLabel.setAttribute('data-required', 'false');
+
+            if (contactMethod) {
+                const value = contactMethod.value;
+                if (value === 'email') {
+                    emailInput.setAttribute('required', 'required');
+                    emailLabel.setAttribute('data-required', 'true');
+                } else if (value === 'phone') {
+                    phone1Input.setAttribute('required', 'required');
+                    phone1Label.setAttribute('data-required', 'true');
+                } else if (value === 'both') {
+                    phone1Input.setAttribute('required', 'required');
+                    emailInput.setAttribute('required', 'required');
+                    phone1Label.setAttribute('data-required', 'true');
+                    emailLabel.setAttribute('data-required', 'true');
+                }
+            }
+        }
+
+        // שליחה סופית - רק בסוף!
+        function submitFinalForm() {
+            if (!document.getElementById('agreement').checked) {
+                alert('נא לאשר את התקנון');
+                return;
+            }
+
+            if (!document.getElementById('signatureName').value.trim()) {
+                alert('נא למלא שם מלא');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '⏳ שולח הרשמה...';
+
+            // איסוף כל הנתונים
+            const formData = new FormData(document.getElementById('registrationForm'));
+            const allData = Object.fromEntries(formData.entries());
+            allData.nedarimToken = nedarimTokenData;
+            allData.mosadId = MOSAD_ID;
+            allData.timestamp = new Date().toISOString();
+
+            // שליחה לוובהוק
+            fetch(CALLBACK_URL, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(allData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                // בדיקה אם יש שגיאה בתגובה
+                if (data.error || data.status === 'error' || data.success === false) {
+                    // יש שגיאה
+                    const errorMessage = data.error || data.message || 'שגיאה לא ידועה';
+                    alert('❌ שגיאה בהרשמה\n\n' + errorMessage);
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = 'שלח טופס הצטרפות ✓';
+                } else {
+                    // הצלחה
+                    alert('✅ ההרשמה הושלמה בהצלחה!\n\nתודה שהצטרפתם להקופה המשותפת.');
+                    submitBtn.innerHTML = '✓ ההרשמה הושלמה!';
+                    submitBtn.style.background = '#059669';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('⚠️ שגיאת תקשורת\n\nלא הצלחנו לשלוח את הטופס. נסה שוב או צור קשר.');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = 'שלח טופס הצטרפות ✓';
+            });
+        }
+
+        // ולידציה
+        function validateStep(stepNumber) {
+            const currentStepElement = document.querySelector(`.step[data-step="${stepNumber}"]`);
+            const requiredInputs = currentStepElement.querySelectorAll('[required]');
+            let isValid = true;
+
+            requiredInputs.forEach(input => {
+                if (input.type === 'checkbox') {
+                    if (!input.checked) {
+                        isValid = false;
+                    }
+                } else if (input.type === 'radio') {
+                    const radioGroup = document.querySelectorAll(`input[name="${input.name}"]`);
+                    const isChecked = Array.from(radioGroup).some(radio => radio.checked);
+                    if (!isChecked) {
+                        isValid = false;
+                    }
+                } else {
+                    if (!input.value.trim()) {
+                        isValid = false;
+                        input.style.borderColor = 'var(--error-color)';
+                        setTimeout(() => input.style.borderColor = '', 2000);
+                    }
+                }
+            });
+
+            if (!isValid) {
+                alert('נא למלא את כל השדות החובה');
+                return false;
+            }
+
+            return true;
+        }
+
+        // ניווט
+        function showStep(stepNumber) {
+            document.querySelectorAll('.step').forEach(step => {
+                step.classList.remove('active');
+            });
+
+            document.querySelector(`.step[data-step="${stepNumber}"]`).classList.add('active');
+
+            const breadcrumbs = document.querySelector('.breadcrumbs');
+            breadcrumbs.setAttribute('data-progress', stepNumber);
+
+            document.querySelectorAll('.breadcrumb-item').forEach(item => {
+                const itemStep = parseInt(item.getAttribute('data-step'));
+                item.classList.remove('active', 'completed');
+                if (itemStep < stepNumber) {
+                    item.classList.add('completed');
+                } else if (itemStep === stepNumber) {
+                    item.classList.add('active');
+                }
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function nextStep() {
+            // שלב 3 - יצירת טוקן
+            if (currentStep === 3 && !tokenCreated) {
+                createNedarimToken();
+                return;
+            }
+
+            // ולידציה
+            if (!validateStep(currentStep)) {
+                return;
+            }
+
+            if (currentStep < totalSteps) {
+                currentStep++;
+                showStep(currentStep);
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                currentStep--;
+                showStep(currentStep);
+            }
+        }
+    </script>
+</body>
+</html>
